@@ -25,6 +25,8 @@ public class ModuleManager {
     private void registerModules() {
         // ── COMBAT ──────────────────────────────────────────────────────────
         register(new KillAura());
+        register(new MaceDMG());
+        register(new AutoMace());
         register(new Aimbot());
         register(new CrystalAura());
         register(new BedAura());
@@ -58,6 +60,7 @@ public class ModuleManager {
 
         // ── PLAYER ──────────────────────────────────────────────────────────
         register(new AutoEat());
+        register(new PearlCatch());
         register(new AutoArmor());
         register(new AutoTool());
         register(new AutoClicker());
