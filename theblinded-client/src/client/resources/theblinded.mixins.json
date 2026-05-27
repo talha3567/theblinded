@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "com.theblinded.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "KeyboardMixin",
+    "MinecraftClientMixin",
+    "LivingEntityMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

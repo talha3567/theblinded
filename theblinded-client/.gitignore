@@ -1,0 +1,27 @@
+# gradle
+.gradle/
+build/
+out/
+classes/
+
+# idea
+.idea/
+*.iml
+*.ipr
+*.iws
+.classpath
+.project
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+
+# vscode
+.vscode/
+*.code-workspace
+
+# macos
+*.DS_Store
+
+# minecraft
+run/

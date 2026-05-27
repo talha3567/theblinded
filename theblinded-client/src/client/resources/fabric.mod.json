@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "theblinded",
+  "version": "${version}",
+  "name": "TheBlinded Client",
+  "description": "A combined Meteor + Wurst hack client for Minecraft 1.21.4",
+  "authors": ["TheBlinded"],
+  "contact": {},
+  "license": "MIT",
+  "icon": "assets/theblinded/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.theblinded.TheBlindedClient"
+    ]
+  },
+  "mixins": [
+    "theblinded.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
