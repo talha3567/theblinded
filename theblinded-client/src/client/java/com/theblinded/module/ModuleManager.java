@@ -39,9 +39,12 @@ public class ModuleManager {
         register(new AutoLog());
         register(new AutoWeapon());
         register(new Hitboxes());
+        register(new Surround());
+        register(new TriggerBot());
 
         // ── MOVEMENT ────────────────────────────────────────────────────────
         register(new Flight());
+        register(new ElytraBoost());
         register(new Speed());
         register(new NoFall());
         register(new Sprint());
@@ -66,6 +69,9 @@ public class ModuleManager {
         register(new AutoClicker());
         register(new AutoGap());
         register(new AutoFish());
+        register(new AutoReplenish());
+        register(new AutoSteal());
+        register(new GhostHand());
         register(new AutoRespawn());
         register(new SpeedMine());
         register(new FastPlace());

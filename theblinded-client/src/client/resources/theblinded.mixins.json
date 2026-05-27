@@ -5,7 +5,8 @@
   "client": [
     "KeyboardMixin",
     "MinecraftClientMixin",
-    "LivingEntityMixin"
+    "LivingEntityMixin",
+    "GhostHandMixin"
   ],
   "injectors": {
     "defaultRequire": 1
