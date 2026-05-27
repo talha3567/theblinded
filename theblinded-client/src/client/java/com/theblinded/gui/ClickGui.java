@@ -13,6 +13,7 @@ import net.minecraft.text.Text;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Arrays;
 
 /**
  * TheBlinded ClickGUI — modern panel-based GUI with search and category colors.
@@ -117,6 +118,7 @@ public class ClickGui extends Screen {
             panel.render(ctx, sx, sy, fade);
         }
 
+        renderModuleInfo(ctx, sx, sy);
         renderTooltip(ctx, sx, sy);
         renderFooter(ctx);
 
@@ -191,19 +193,57 @@ public class ClickGui extends Screen {
             this.width / 2, y, 0x888888);
     }
 
-    private void renderTooltip(DrawContext ctx, int mouseX, int mouseY) {
+    private void renderModuleInfo(DrawContext ctx, int mouseX, int mouseY) {
+        Module hovered = null;
         for (Panel panel : panels) {
-            Module hovered = panel.getHoveredModule(mouseX, mouseY);
-            if (hovered != null && !hovered.description.isEmpty()) {
-                int tw = this.textRenderer.getWidth(hovered.description) + 8;
-                int tx = Math.min(mouseX + 8, this.width - tw - 4);
-                int ty = mouseY + 8;
-                ctx.fill(tx - 2, ty - 2, tx + tw, ty + 12, 0xEE0D0D1A);
-                ctx.fill(tx - 2, ty - 2, tx + tw, ty - 1, GuiColors.getCategoryAccent(hovered.category));
-                ctx.drawTextWithShadow(this.textRenderer, hovered.description, tx + 2, ty + 1, 0xFFCCCCCC);
-                return;
+            hovered = panel.getHoveredModule(mouseX, mouseY);
+            if (hovered != null) break;
+        }
+
+        if (hovered != null) {
+            int infoW = 150;
+            int infoH = 60;
+            int x = 10;
+            int y = this.height - infoH - 20;
+
+            ctx.fill(x, y, x + infoW, y + infoH, 0xCC0D0D1A);
+            ctx.fill(x, y, x + infoW, y + 2, GuiColors.getCategoryAccent(hovered.category));
+
+            ctx.drawTextWithShadow(this.textRenderer, "§l" + hovered.name, x + 5, y + 8, 0xFFFFFFFF);
+
+            List<String> lines = wrapText(hovered.description, infoW - 10);
+            int ly = y + 22;
+            for (String line : lines) {
+                ctx.drawTextWithShadow(this.textRenderer, "§7" + line, x + 5, ly, 0xFFCCCCCC);
+                ly += 10;
+            }
+
+            String key = hovered.getKeybind() == -1 ? "NONE" : org.lwjgl.glfw.GLFW.glfwGetKeyName(hovered.getKeybind(), 0);
+            if (key == null) key = "KEY " + hovered.getKeybind();
+            ctx.drawTextWithShadow(this.textRenderer, "§8Bind: §7" + key, x + 5, y + infoH - 12, 0xFF888888);
+        }
+    }
+
+    private List<String> wrapText(String text, int width) {
+        List<String> lines = new ArrayList<>();
+        String[] words = text.split(" ");
+        StringBuilder currentLine = new StringBuilder();
+
+        for (String word : words) {
+            if (this.textRenderer.getWidth(currentLine + " " + word) < width) {
+                if (currentLine.length() > 0) currentLine.append(" ");
+                currentLine.append(word);
+            } else {
+                lines.add(currentLine.toString());
+                currentLine = new StringBuilder(word);
             }
         }
+        if (currentLine.length() > 0) lines.add(currentLine.toString());
+        return lines;
+    }
+
+    private void renderTooltip(DrawContext ctx, int mouseX, int mouseY) {
+        // Tooltip is now replaced by Module Info panel for better richness
     }
 
     @Override
@@ -333,28 +373,31 @@ public class ClickGui extends Screen {
         }
 
         void render(DrawContext ctx, int mouseX, int mouseY, float fade) {
+            // Apply a small slide-in animation based on fade
+            int renderY = y + (int) ((1.0f - fade) * 20);
+
             int h = getHeight();
             int accent = GuiColors.getCategoryAccent(category);
             int bgAlpha = (int) (0xCC * fade);
 
-            ctx.fill(x, y, x + PANEL_WIDTH, y + h, (bgAlpha << 24) | 0x0D0D0D);
-            ctx.fill(x, y, x + PANEL_WIDTH, y + 1, 0xFF2A2A4A);
-            ctx.fill(x, y + h - 1, x + PANEL_WIDTH, y + h, 0xFF2A2A4A);
-            ctx.fill(x, y, x + 1, y + h, 0xFF2A2A4A);
-            ctx.fill(x + PANEL_WIDTH - 1, y, x + PANEL_WIDTH, y + h, 0xFF2A2A4A);
+            ctx.fill(x, renderY, x + PANEL_WIDTH, renderY + h, (bgAlpha << 24) | 0x0D0D0D);
+            ctx.fill(x, renderY, x + PANEL_WIDTH, renderY + 1, 0xFF2A2A4A);
+            ctx.fill(x, renderY + h - 1, x + PANEL_WIDTH, renderY + h, 0xFF2A2A4A);
+            ctx.fill(x, renderY, x + 1, renderY + h, 0xFF2A2A4A);
+            ctx.fill(x + PANEL_WIDTH - 1, renderY, x + PANEL_WIDTH, renderY + h, 0xFF2A2A4A);
 
-            ctx.fillGradient(x + 1, y + 1, x + PANEL_WIDTH - 1, y + PANEL_HEADER_HEIGHT,
+            ctx.fillGradient(x + 1, renderY + 1, x + PANEL_WIDTH - 1, renderY + PANEL_HEADER_HEIGHT,
                 0xFF1A1A2E, GuiColors.darken(accent, 0.15f));
-            ctx.fill(x + 1, y + PANEL_HEADER_HEIGHT - 2, x + PANEL_WIDTH - 1, y + PANEL_HEADER_HEIGHT, accent);
+            ctx.fill(x + 1, renderY + PANEL_HEADER_HEIGHT - 2, x + PANEL_WIDTH - 1, renderY + PANEL_HEADER_HEIGHT, accent);
 
             String arrow = collapsed ? "\u25B6" : "\u25BC";
             String title = arrow + " " + category.displayName + " §8(" + modules.size() + ")";
-            ctx.drawTextWithShadow(ClickGui.this.textRenderer, title, x + 5, y + 5, 0xFFE0E0FF);
+            ctx.drawTextWithShadow(ClickGui.this.textRenderer, title, x + 5, renderY + 5, 0xFFE0E0FF);
 
             if (!collapsed) {
                 for (int i = 0; i < modules.size(); i++) {
                     Module mod = modules.get(i);
-                    int my2 = y + PANEL_HEADER_HEIGHT + i * MODULE_HEIGHT;
+                    int my2 = renderY + PANEL_HEADER_HEIGHT + i * MODULE_HEIGHT;
                     boolean hovered = mouseX >= x + 1 && mouseX <= x + PANEL_WIDTH - 1
                             && mouseY >= my2 && mouseY <= my2 + MODULE_HEIGHT;
 

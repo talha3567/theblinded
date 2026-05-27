@@ -21,11 +21,12 @@ public class KillAura extends Module {
     private final DoubleSetting range = new DoubleSetting("Range", "Attack range in blocks", 4.5, 1.0, 10.0);
     private final DoubleSetting wallsRange = new DoubleSetting("Walls Range", "Range through walls", 4.5, 1.0, 10.0);
     private final BooleanSetting onlyPlayers = new BooleanSetting("Only Players", "Only attack players", false);
-    
+    private final DoubleSetting fov = new DoubleSetting("FOV", "Attack Field of View", 180.0, 1.0, 180.0);
+
     // Targeting Settings
     private final EnumSetting<TargetMode> targetMode = new EnumSetting<>("Target Mode", "How to select targets", TargetMode.DISTANCE);
     private final DoubleSetting attackSpeed = new DoubleSetting("Attack Speed", "Attacks per second", 2.0, 0.5, 10.0);
-    
+
     // Rotation Settings
     private final EnumSetting<RotationMode> rotationMode = new EnumSetting<>("Rotation Mode", "When to rotate", RotationMode.ALWAYS);
     private final BooleanSetting smoothRotation = new BooleanSetting("Smooth Rotation", "Smooth rotation to target", false);
@@ -69,6 +70,7 @@ public class KillAura extends Module {
         addSetting(range);
         addSetting(wallsRange);
         addSetting(onlyPlayers);
+        addSetting(fov);
         addSetting(targetMode);
         addSetting(attackSpeed);
         addSetting(rotationMode);
@@ -108,6 +110,12 @@ public class KillAura extends Module {
             
             // Attack when timer reaches delay
             if (attackTimer >= attackDelay) {
+                // MaceDMG integration
+                MaceDMG maceDMG = (MaceDMG) com.theblinded.TheBlindedClient.getInstance().getModuleManager().getModuleByName("MaceDMG");
+                if (maceDMG != null && maceDMG.isEnabled()) {
+                    maceDMG.onAttack();
+                }
+
                 mc.interactionManager.attackEntity(mc.player, target);
                 mc.player.swingHand(Hand.MAIN_HAND);
                 attackTimer = 0;
@@ -131,6 +139,12 @@ public class KillAura extends Module {
 
             double dist = mc.player.distanceTo(entity);
             if (dist > rangeValue) continue;
+
+            // FOV Check
+            if (fov.getValue() < 180.0) {
+                double angleDiff = calculateAngleDifference(entity);
+                if (angleDiff > fov.getValue()) continue;
+            }
 
             double score = calculateTargetScore(entity, dist);
             if (score < bestScore) {
